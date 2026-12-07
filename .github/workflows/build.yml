@@ -36,6 +36,10 @@ jobs:
           RAW_KEY: ${{ secrets.SIGNING_SECRET || secrets.COSIGN_PRIVATE_KEY }}
         run: |
           if [ -z "$RAW_KEY" ]; then
+            if [ "${{ github.event_name }}" = "pull_request" ]; then
+              echo "::notice::Signing key not available on pull_request (e.g. Dependabot/fork PR); skipping key setup."
+              exit 0
+            fi
             echo "::error::Neither 'SIGNING_SECRET' nor 'COSIGN_PRIVATE_KEY' is set in GitHub Repository Secrets!"
             exit 1
           fi
