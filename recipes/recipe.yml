@@ -1,52 +1,29 @@
 ---
 # yaml-language-server: $schema=https://schema.blue-build.org/recipe-v1.json
 # image will be published to ghcr.io/<user>/<name>
-name: surface-andree
+name: rog-andree
 # description will be included in the image's metadata
-description: Custom Universal Blue Fedora Silverblue image tailored for Microsoft Surface Pro 9 (Intel).
+description: Custom Universal Blue Bazzite Deck GNOME image tailored for ASUS ROG Ally / handheld gaming.
 
 # the base image to build on top of (FROM) and the version tag to use
-base-image: ghcr.io/ublue-os/silverblue-main
-image-version: 45 # Active Fedora release (HTTP 200 on GHCR)
+base-image: ghcr.io/ublue-os/bazzite-deck-gnome
+image-version: stable
 
 # module configuration, executed in order
 modules:
-  - type: files
-    files:
-      - source: system
-        destination: / # copies files/system/* into the root folder /
-
   # 1. Package management and repositories via dnf/rpm-ostree
   - type: dnf
     repos:
       files:
-        - https://pkg.surfacelinux.com/fedora/linux-surface.repo
         - https://pkgs.tailscale.com/stable/fedora/tailscale.repo
         - https://repository.mullvad.net/rpm/stable/mullvad.repo
         - https://brave-browser-rpm-release.s3.brave.com/brave-browser.repo
       copr:
         - atim/starship
 
-  # 2. Kernel swap and Surface Pro 9 driver layer
+  # 2. Core VPN and synchronization packages
   - type: rpm-ostree
-    remove:
-      - kernel
-      - kernel-core
-      - kernel-modules
-      - kernel-modules-core
-      - kernel-modules-extra
-      - libwacom
-      - libwacom-data
     install:
-      - kernel-surface
-      - kernel-surface-core
-      - kernel-surface-modules
-      - kernel-surface-modules-core
-      - kernel-surface-modules-extra
-      - iptsd                   # Surface touchscreen/stylus daemon (activated dynamically via udev)
-      - libwacom-surface
-      - libwacom-surface-data
-      - surface-control         # Surface battery and thermal profile CLI
       - tailscale
       - mullvad-vpn             # Official Mullvad VPN client package
       - syncthing               # Syncthing file synchronization
@@ -84,7 +61,6 @@ modules:
       - install-python-libraries.sh
 
   # 4. Hardware and network service daemons
-  # Note: iptsd is managed dynamically by udev (iptsd@dev-hidraw*.service) and should NOT be enabled statically.
   - type: systemd
     system:
       enabled:
@@ -102,7 +78,6 @@ modules:
           title: Flathub
         install:
           - org.gnome.Loupe
-          - com.valvesoftware.Steam
           - com.github.tchx84.Flatseal
           - com.discordapp.Discord
           - org.telegram.desktop

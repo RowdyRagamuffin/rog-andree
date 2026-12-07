@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# validate.sh: BlueBuild Recipe and Surface Pro 9 Staging Local Quality Gate
+# validate.sh: BlueBuild Recipe and rog-andree Staging Local Quality Gate
 # ==============================================================================
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 WORKSTATION_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
-echo "=== [Quality Gate] Validating Universal Blue Surface Pro 9 Staging Environment ==="
+echo "=== [Quality Gate] Validating Universal Blue rog-andree Staging Environment ==="
 echo "Target Root: ${WORKSTATION_ROOT}"
 
 # 1. Structural Verification
@@ -67,27 +67,23 @@ echo "  - Target Image Name: ${IMAGE_NAME}"
 echo "  - Base Image:        ${BASE_IMAGE}"
 echo "  - Image Version:     ${IMAGE_VER}"
 
-# 4. Surface Hardware Checklist (Surface Pro 9 Intel)
-echo "--> Verifying Surface Pro 9 hardware integration assets..."
-CALIB_FILE="${WORKSTATION_ROOT}/files/system/etc/iptsd.d/90-calibration.conf"
-if [[ -f "${CALIB_FILE}" ]]; then
-    echo "  - Found iptsd touch/stylus calibration file: ${CALIB_FILE}"
-else
-    echo "  - [Warning] Custom iptsd calibration not found in files/system/etc/iptsd.d/."
-fi
-
-# Verify kernel swap and services in recipe
-if grep -q "kernel-surface" "${RECIPE_FILE}" && grep -q "iptsd" "${RECIPE_FILE}"; then
-    echo "  - Surface kernel (kernel-surface) and digitizer daemon (iptsd) declared."
-else
-    echo "ERROR: Missing essential Surface hardware packages (kernel-surface / iptsd) in recipe.yml!" >&2
+# 4. ROG Andree / Bazzite Deck GNOME Checklist
+echo "--> Verifying rog-andree recipe configuration..."
+if [[ "${IMAGE_NAME}" != "rog-andree" ]]; then
+    echo "ERROR: Expected image name 'rog-andree', got '${IMAGE_NAME}'!" >&2
     exit 1
 fi
 
-# Verify that non-installable template units are not enabled statically
-if grep -q "iptsd\.service" "${RECIPE_FILE}"; then
-    echo "ERROR: 'iptsd.service' cannot be enabled via systemd module! iptsd is a template service managed dynamically by udev." >&2
+if [[ "${BASE_IMAGE}" != "ghcr.io/ublue-os/bazzite-deck-gnome" ]]; then
+    echo "ERROR: Expected base-image 'ghcr.io/ublue-os/bazzite-deck-gnome', got '${BASE_IMAGE}'!" >&2
     exit 1
 fi
+
+# Ensure no leftover Surface-specific packages or repos remain in recipe
+if grep -qE "kernel-surface|iptsd|surface-control|linux-surface\.repo" "${RECIPE_FILE}"; then
+    echo "ERROR: Leftover Surface-specific references found in recipe.yml!" >&2
+    exit 1
+fi
+echo "[OK] rog-andree base image and clean recipe verified."
 
 echo "=== [Quality Gate Passed] Image recipe is verified and ready for CI/CD staging. ==="

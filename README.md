@@ -1,10 +1,10 @@
-# Surface Andree: Custom Universal Blue OS for Microsoft Surface Pro 9 (Intel)
+# ROG Andree: Custom Universal Blue OS for ASUS ROG Ally / Handheld
 
-[![Build Custom Image](https://github.com/RowdyRagamuffin/surface-andree/actions/workflows/build.yml/badge.svg)](https://github.com/RowdyRagamuffin/surface-andree/actions/workflows/build.yml)
-[![Container Image](https://img.shields.io/badge/GHCR-surface--andree%3Alatest-blue?logo=docker)](https://github.com/RowdyRagamuffin/surface-andree/pkgs/container/surface-andree)
-[![Cosign Verified](https://img.shields.io/badge/Cosign-Signed-green?logo=sigstore)](https://github.com/RowdyRagamuffin/surface-andree/blob/main/cosign.pub)
+[![Build Custom Image](https://github.com/RowdyRagamuffin/rog-andree/actions/workflows/build.yml/badge.svg)](https://github.com/RowdyRagamuffin/rog-andree/actions/workflows/build.yml)
+[![Container Image](https://img.shields.io/badge/GHCR-rog--andree%3Alatest-blue?logo=docker)](https://github.com/RowdyRagamuffin/rog-andree/pkgs/container/rog-andree)
+[![Cosign Verified](https://img.shields.io/badge/Cosign-Signed-green?logo=sigstore)](https://github.com/RowdyRagamuffin/rog-andree/blob/main/cosign.pub)
 
-A declarative, immutable client operating system image built specifically for the **Microsoft Surface Pro 9 (Intel)**. Based on **Universal Blue (Fedora Silverblue 44)** via [BlueBuild](https://blue-build.org), continuously compiled and cryptographically attested on GitHub Actions, and deployed atomically via `rpm-ostree`.
+A declarative, immutable client operating system image built for **ASUS ROG Ally / handheld gaming** and desktop productivity. Based on **Universal Blue (`bazzite-deck-gnome:stable`)** via [BlueBuild](https://blue-build.org), continuously compiled and cryptographically attested on GitHub Actions, and deployed atomically via `rpm-ostree` / `bootc`.
 
 ---
 
@@ -12,20 +12,20 @@ A declarative, immutable client operating system image built specifically for th
 
 ```mermaid
 flowchart TD
-    subgraph Client["Client: Microsoft Surface Pro 9 (Intel)"]
+    subgraph Client["Client: ASUS ROG Ally / Handheld"]
         A1["Active Booted OS\n(rpm-ostree / bootc)"]
         A2["Pinned Fallback OS\n(ostree admin pin 1)"]
-        A3["IPTS Digitizer Daemon\n(/etc/iptsd.d/90-calibration.conf)"]
+        A3["Bazzite Deck GNOME\n(Gamescope + Handheld Stack)"]
     end
 
     subgraph GitHubSupplyChain["GitHub & Container Registry"]
         B1["BlueBuild Automation\n(.github/workflows/build.yml)"]
         B2["Cosign Cryptographic Attestation\n(Sigstore Key Pair)"]
-        B3["GHCR OCI Registry\nghcr.io/rowdyragamuffin/surface-andree:latest"]
+        B3["GHCR OCI Registry\nghcr.io/rowdyragamuffin/rog-andree:latest"]
     end
 
     subgraph SyncthingStorage["Continuous Synchronization Pool"]
-        C1["Home Server (servegio)\nworkstations/surface-andree/"]
+        C1["Home Server (servegio)\nworkstations/rog-andree/"]
     end
 
     C1 <==>|Syncthing Sync| Client
@@ -36,12 +36,10 @@ flowchart TD
     A1 -.->|Emergency Fallback| A2
 ```
 
-### Core Hardware Stack:
-- **Kernel:** Patched `linux-surface` kernel suite (`kernel-surface`, `kernel-surface-core`, `kernel-surface-modules`, `kernel-surface-modules-extra`) providing native drivers for Surface ACPI, sensors, and power profiles.
-- **Touchscreen & Stylus:** Intel Precise Touch & Stylus daemon (`iptsd`) paired with custom contact sensitivity curves in `/etc/iptsd.d/90-calibration.conf`. Triggered dynamically via udev (`iptsd@dev-hidraw*.service`).
-- **Stylus Graphics Integration:** `libwacom-surface` and `libwacom-surface-data` for precision pressure curves and button mapping in Wayland and GNOME.
-- **Hardware Control CLI:** `surface-control` for configuring battery charging limits (`surface control battery-limit on`) and performance profiles.
-- **Networking & Synchronization:** Tailscale VPN and Syncthing services built into the immutable root.
+### Core Platform Stack:
+- **Base Image:** `ghcr.io/ublue-os/bazzite-deck-gnome:stable` providing the Bazzite kernel, Gamescope session, Handheld Daemon (HHD) / ROG Ally controller & TDP support, and GNOME desktop environment.
+- **Networking & Synchronization:** Tailscale VPN (`tailscaled.service` enabled), Mullvad VPN, and Syncthing built into the immutable root.
+- **Development & Productivity:** Custom CLI/Python tooling (`uv`, `python3-pip`, `neovim`, `starship`, Brave Browser, KeePassXC) plus Flathub & Hylki Flatpak suites.
 
 ---
 
@@ -54,7 +52,7 @@ All container images are cryptographically signed using **Cosign** (Sigstore).
 
 To manually verify the published container image:
 ```bash
-cosign verify --key cosign.pub ghcr.io/rowdyragamuffin/surface-andree:latest
+cosign verify --key cosign.pub ghcr.io/rowdyragamuffin/rog-andree:latest
 ```
 
 ---
@@ -75,17 +73,22 @@ sudo ostree admin pin 0
 
 ---
 
-### 2. Initial Rebase to `surface-andree`
+### 2. Initial Rebase to `rog-andree`
 Pull and stage the custom immutable container image:
 
 ```bash
-rpm-ostree rebase ostree-unverified-registry:ghcr.io/rowdyragamuffin/surface-andree:latest
+rpm-ostree rebase ostree-unverified-registry:ghcr.io/rowdyragamuffin/rog-andree:latest
+```
+
+*(After the first rebase, you may switch to the signed reference:)*
+```bash
+rpm-ostree rebase ostree-image-signed:docker://ghcr.io/rowdyragamuffin/rog-andree:latest
 ```
 
 ---
 
 ### 3. Reboot into the New Image
-Once staging completes, reboot into your tailored Surface Pro 9 environment:
+Once staging completes, reboot into your tailored `rog-andree` environment:
 
 ```bash
 systemctl reboot
@@ -95,27 +98,14 @@ systemctl reboot
 
 ### 4. Post-Boot Sanity Checks
 
-Open a terminal on your newly booted system to verify hardware and service health:
+Open a terminal on your newly booted system to verify image and service health:
 
-1. **Verify Surface Kernel:**
+1. **Verify Active Deployment:**
    ```bash
-   uname -r
-   ```
-   *Output must contain `-surface` (e.g. `6.x.x-xxx.surface.fc44.x86_64`).*
-
-2. **Verify Touch & Stylus Daemon:**
-   ```bash
-   systemctl status "iptsd@*"
-   ```
-   *Output must report `active (running)` on `iptsd@dev-hidraw0.service`.*
-
-3. **Verify Surface Hardware CLI:**
-   ```bash
-   surface status
-   surface profile
+   rpm-ostree status
    ```
 
-4. **Verify Enabled Network Services:**
+2. **Verify Enabled Network Services:**
    ```bash
    systemctl status tailscaled.service
    ```
@@ -145,14 +135,12 @@ systemctl reboot
 ## Repository Structure
 
 ```
-workstations/surface-andree/
+workstations/rog-andree/
 ├── recipes/
 │   └── recipe.yml                 # Declarative BlueBuild image specification
 ├── files/
-│   └── system/
-│       └── etc/
-│           └── iptsd.d/
-│               └── 90-calibration.conf # Hardware-tuned touch & stylus sensitivity
+│   └── scripts/
+│       └── install-python-libraries.sh # System-wide Python automation libraries
 ├── .github/
 │   └── workflows/
 │       └── build.yml              # GitHub Actions automated build & Cosign signing

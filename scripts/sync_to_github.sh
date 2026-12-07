@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# sync_to_github.sh: Atomic Git Sync Pipeline for surface-andree
+# sync_to_github.sh: Atomic Git Sync Pipeline for rog-andree
 # ==============================================================================
 set -euo pipefail
 
@@ -10,7 +10,7 @@ WORKSTATION_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 # 1. Execute local quality gate
 bash "${SCRIPT_DIR}/validate.sh"
 
-echo "=== [Sync Pipeline] Synchronizing to GitHub (surface-andree) ==="
+echo "=== [Sync Pipeline] Synchronizing to GitHub (rog-andree) ==="
 
 cd "${WORKSTATION_ROOT}"
 
@@ -44,7 +44,7 @@ git add -A
 if git diff --cached --quiet; then
     echo "No local changes detected to commit. Staging tree is clean."
 else
-    COMMIT_MSG="${1:-feat(surface): integrate linux-surface kernel, iptsd calibration, and cosign signing}"
+    COMMIT_MSG="${1:-feat(rog-andree): migrate base image to bazzite-deck-gnome}"
     echo "Committing staged changes: '${COMMIT_MSG}'..."
     git commit -m "${COMMIT_MSG}"
 fi
