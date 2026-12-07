@@ -38,7 +38,7 @@ flowchart TD
 
 ### Core Platform Stack:
 - **Base Image:** `ghcr.io/ublue-os/bazzite-deck-gnome:stable` providing the Bazzite kernel, Gamescope session, Handheld Daemon (HHD) / ROG Ally controller & TDP support, and GNOME desktop environment.
-- **Networking & Synchronization:** Tailscale VPN (`tailscaled.service` enabled), Mullvad VPN, and Syncthing built into the immutable root.
+- **Networking & Synchronization:** Tailscale VPN (`tailscaled.service` enabled), Syncthing built into the immutable root, and Proton VPN (`com.protonvpn.www` via Flathub).
 - **Development & Productivity:** Custom CLI/Python tooling (`uv`, `python3-pip`, `neovim`, `starship`, Brave Browser, KeePassXC) plus Flathub & Hylki Flatpak suites.
 
 ---

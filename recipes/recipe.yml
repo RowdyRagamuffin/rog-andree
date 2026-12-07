@@ -11,27 +11,21 @@ image-version: stable
 
 # module configuration, executed in order
 modules:
-  # 1. Package management and repositories via dnf/rpm-ostree
+  # 1. Package management and repositories via dnf
   - type: dnf
     repos:
       files:
         - https://pkgs.tailscale.com/stable/fedora/tailscale.repo
-        - https://repository.mullvad.net/rpm/stable/mullvad.repo
         - https://brave-browser-rpm-release.s3.brave.com/brave-browser.repo
       copr:
         - atim/starship
 
-  # 2. Core VPN and synchronization packages
-  - type: rpm-ostree
-    install:
-      - tailscale
-      - mullvad-vpn             # Official Mullvad VPN client package
-      - syncthing               # Syncthing file synchronization
-
-  # 3. CLI and desktop utilities
+  # 2. Core VPN, synchronization, CLI, and desktop packages
   - type: dnf
     install:
       packages:
+        - tailscale
+        - syncthing               # Syncthing file synchronization
         - micro
         - starship
         - git
@@ -107,6 +101,7 @@ modules:
           - com.valvesoftware.SteamLink
           - dev.deedles.Trayscale
           - io.gitlab.news_flash.NewsFlash
+          - com.protonvpn.www
 
       # Hylki email client (upstream custom repository)
       - notify: true

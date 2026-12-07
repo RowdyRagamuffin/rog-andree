@@ -53,6 +53,11 @@ if grep -q "type:[[:space:]]*yum-repo" "${RECIPE_FILE}"; then
     exit 1
 fi
 
+if grep -q "type:[[:space:]]*rpm-ostree" "${RECIPE_FILE}"; then
+    echo "ERROR: 'type: rpm-ostree' fails on non-ostree/bootc container builds! Use 'type: dnf' instead." >&2
+    exit 1
+fi
+
 # Check for raw directory URLs in repo lists instead of .repo files
 if grep -E "https?://[^ ]+/$" "${RECIPE_FILE}" | grep -q "location\|surfacelinux\|mullvad"; then
     echo "ERROR: Repository URL appears to point to an HTML index rather than a .repo file!" >&2
