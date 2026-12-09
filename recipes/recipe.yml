@@ -33,7 +33,6 @@ modules:
         - android-tools
         - vlc
         - brave-browser
-        - keepassxc
         - snapshot
         - gnome-weather
         # Python core, development headers & package managers
@@ -91,9 +90,7 @@ modules:
           - com.jgraph.drawio.desktop
           - io.github.hrkfdn.ncspot
           - app.devsuite.Ptyxis
-          - org.gnome.World.Secrets
           - io.freetubeapp.FreeTube
-          - net.nokyan.Resources
           - org.remmina.Remmina
           - org.gnome.Calculator
           - org.gnome.TextEditor
@@ -102,16 +99,7 @@ modules:
           - dev.deedles.Trayscale
           - io.gitlab.news_flash.NewsFlash
           - com.protonvpn.www
-
-      # Hylki email client (upstream custom repository)
-      - notify: true
-        scope: system
-        repo:
-          url: https://hylki.hyprlab.co/flatpak/co.hyprlab.Hylki.flatpakrepo
-          name: hylki
-          title: Hylki
-        install:
-          - co.hyprlab.Hylki
+          - me.proton.Mail
 
   # 6. Cryptographic attestation and signature setup
   - type: signing
