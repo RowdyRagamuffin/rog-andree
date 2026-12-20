@@ -39,7 +39,7 @@ flowchart TD
 ### Core Platform Stack:
 - **Base Image:** `ghcr.io/ublue-os/bazzite-deck-gnome:stable` providing the Bazzite kernel, Gamescope session, Handheld Daemon (HHD) / ROG Ally controller & TDP support, and GNOME desktop environment.
 - **Networking & Synchronization:** Tailscale VPN (`tailscaled.service` enabled), Syncthing built into the immutable root, and Proton VPN (`com.protonvpn.www` via Flathub).
-- **Development & Productivity:** Custom CLI/Python tooling (`uv`, `python3-pip`, `neovim`, `starship`, Brave Browser) plus Flathub Flatpak suites (including Proton Mail).
+- **Development & Productivity:** Custom CLI/Python tooling (`uv`, `python3-pip`, `neovim`, `starship`), native Microsoft Visual Studio Code (`code` RPM from Microsoft's official repo), and native Brave Browser plus Flathub Flatpak suites (including Proton Mail).
 - **Full Ansible Control Node & Dev Suite:**
   - **Native Fedora RPM Control-Node Layer (`type: dnf`):** `ansible` (`ansible-core` + curated community collections including `community.docker`, `community.general`, `ansible.posix`), `yamllint`, `sshpass`, and controller Python plugin/filter dependencies (`python3-jmespath`, `python3-netaddr`, `python3-passlib`, `python3-dnspython`, `python3-docker`, `python3-argcomplete`).
   - **Isolated Official `ansible-dev-tools` Layer (`/usr/lib/ansible-dev-tools` via `uv`):** `adt`, `ade` (`ansible-dev-environment`), `ansible-lint`, `ansible-navigator`, `molecule`, `ansible-builder`, `ansible-creator`, and `ansible-sign` cleanly symlinked into `/usr/bin/` with zero RPM/PyPI `site-packages` collisions.
@@ -148,6 +148,8 @@ Server/rog-andree/
 ├── recipes/
 │   └── recipe.yml                 # Declarative BlueBuild image specification
 ├── files/
+│   ├── dnf/
+│   │   └── vscode.repo                 # Official Microsoft VS Code DNF repository
 │   └── scripts/
 │       ├── install-python-libraries.sh # System-wide Python automation libraries
 │       └── install-ansible-suite.sh    # Isolated uv ansible-dev-tools suite

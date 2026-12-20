@@ -17,6 +17,7 @@ modules:
       files:
         - https://pkgs.tailscale.com/stable/fedora/tailscale.repo
         - https://brave-browser-rpm-release.s3.brave.com/brave-browser.repo
+        - vscode.repo
       copr:
         - atim/starship
 
@@ -33,6 +34,7 @@ modules:
         - android-tools
         - vlc
         - brave-browser
+        - code                    # Official Microsoft Visual Studio Code RPM
         - snapshot
         - gnome-weather
         # Python core, development headers & package managers
@@ -96,7 +98,6 @@ modules:
           - it.mijorus.gearlever
           - com.mattjakeman.ExtensionManager
           - org.libreoffice.LibreOffice
-          - com.visualstudio.code
           - com.ktechpit.whatsie
           - org.mozilla.thunderbird
           - com.github.wwmm.easyeffects
