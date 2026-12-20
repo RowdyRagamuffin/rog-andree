@@ -43,6 +43,19 @@ modules:
         # Telemetry & automation packages
         - python3-dotenv
         - python3-pydantic
+        # Full Ansible control-node suite & controller plugin dependencies
+        - ansible
+        - yamllint
+        - sshpass
+        - python3-jmespath
+        - python3-netaddr
+        - python3-passlib
+        - python3-dnspython
+        - python3-docker
+        - python3-argcomplete
+        # C-extension build headers for isolated ansible-dev-tools wheels
+        - oniguruma-devel
+        - libffi-devel
     remove:
       packages:
         - firefox
@@ -52,6 +65,11 @@ modules:
   - type: script
     scripts:
       - install-python-libraries.sh
+
+  # 3c. Official Ansible Dev & Testing Suite (isolated uv venv)
+  - type: script
+    scripts:
+      - install-ansible-suite.sh
 
   # 4. Hardware and network service daemons
   - type: systemd

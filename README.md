@@ -25,7 +25,7 @@ flowchart TD
     end
 
     subgraph SyncthingStorage["Continuous Synchronization Pool"]
-        C1["Home Server (servegio)\nworkstations/rog-andree/"]
+        C1["Home Server (servegio)\nServer/rog-andree/"]
     end
 
     C1 <==>|Syncthing Sync| Client
@@ -40,6 +40,9 @@ flowchart TD
 - **Base Image:** `ghcr.io/ublue-os/bazzite-deck-gnome:stable` providing the Bazzite kernel, Gamescope session, Handheld Daemon (HHD) / ROG Ally controller & TDP support, and GNOME desktop environment.
 - **Networking & Synchronization:** Tailscale VPN (`tailscaled.service` enabled), Syncthing built into the immutable root, and Proton VPN (`com.protonvpn.www` via Flathub).
 - **Development & Productivity:** Custom CLI/Python tooling (`uv`, `python3-pip`, `neovim`, `starship`, Brave Browser) plus Flathub Flatpak suites (including Proton Mail).
+- **Full Ansible Control Node & Dev Suite:**
+  - **Native Fedora RPM Control-Node Layer (`type: dnf`):** `ansible` (`ansible-core` + curated community collections including `community.docker`, `community.general`, `ansible.posix`), `yamllint`, `sshpass`, and controller Python plugin/filter dependencies (`python3-jmespath`, `python3-netaddr`, `python3-passlib`, `python3-dnspython`, `python3-docker`, `python3-argcomplete`).
+  - **Isolated Official `ansible-dev-tools` Layer (`/usr/lib/ansible-dev-tools` via `uv`):** `adt`, `ade` (`ansible-dev-environment`), `ansible-lint`, `ansible-navigator`, `molecule`, `ansible-builder`, `ansible-creator`, and `ansible-sign` cleanly symlinked into `/usr/bin/` with zero RPM/PyPI `site-packages` collisions.
 
 ---
 
@@ -110,6 +113,12 @@ Open a terminal on your newly booted system to verify image and service health:
    systemctl status tailscaled.service
    ```
 
+3. **Verify Full Ansible Suite:**
+   ```bash
+   ansible --version
+   adt --version
+   ```
+
 ---
 
 ## Routine Maintenance & Atomic Rollback
@@ -135,12 +144,13 @@ systemctl reboot
 ## Repository Structure
 
 ```
-workstations/rog-andree/
+Server/rog-andree/
 ├── recipes/
 │   └── recipe.yml                 # Declarative BlueBuild image specification
 ├── files/
 │   └── scripts/
-│       └── install-python-libraries.sh # System-wide Python automation libraries
+│       ├── install-python-libraries.sh # System-wide Python automation libraries
+│       └── install-ansible-suite.sh    # Isolated uv ansible-dev-tools suite
 ├── .github/
 │   └── workflows/
 │       └── build.yml              # GitHub Actions automated build & Cosign signing
