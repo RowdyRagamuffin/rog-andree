@@ -79,6 +79,12 @@ modules:
       enabled:
         - tailscaled.service
 
+  # 4b. Immutable system drop-ins (/usr overlay)
+  - type: files
+    files:
+      - source: system
+        destination: /
+
   # 5. Flatpak application suites
   - type: default-flatpaks
     configurations:
