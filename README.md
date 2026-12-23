@@ -39,7 +39,7 @@ flowchart TD
 ### Core Platform Stack:
 - **Base Image:** `ghcr.io/ublue-os/bazzite-deck-gnome:stable` providing the Bazzite kernel, Gamescope session, Handheld Daemon (HHD) / ROG Ally controller & TDP support, and GNOME desktop environment.
 - **Networking & Synchronization:** Tailscale VPN (`tailscaled.service` enabled), Syncthing built into the immutable root, and Proton VPN (`com.protonvpn.www` via Flathub).
-- **Development & Productivity:** Custom CLI/Python tooling (`uv`, `python3-pip`, `neovim`, `starship`), native Microsoft Visual Studio Code (`code` RPM from Microsoft's official repo, with `/usr/lib/environment.d/90-vscode-compile-cache.conf` setting `NODE_DISABLE_COMPILE_CACHE=1` to prevent Node 24 Extension Host deadlocks on Fedora 45), and native Brave Browser plus Flathub Flatpak suites (including Proton Mail).
+- **Development & Productivity:** Custom CLI/Python tooling (`uv`, `python3-pip`, `neovim`, `starship`), official **OpenCode CLI** (`/usr/bin/opencode` from verified `anomalyco/opencode` Linux `x86_64` releases), native Microsoft Visual Studio Code (`code` RPM from Microsoft's official repo, with `/usr/lib/environment.d/90-vscode-compile-cache.conf` setting `NODE_DISABLE_COMPILE_CACHE=1` to prevent Node 24 Extension Host deadlocks on Fedora 45), and native Brave Browser plus Flathub Flatpak suites (including Proton Mail).
 - **Full Ansible Control Node & Dev Suite:**
   - **Native Fedora RPM Control-Node Layer (`type: dnf`):** `ansible` (`ansible-core` + curated community collections including `community.docker`, `community.general`, `ansible.posix`), `yamllint`, `sshpass`, and controller Python plugin/filter dependencies (`python3-jmespath`, `python3-netaddr`, `python3-passlib`, `python3-dnspython`, `python3-docker`, `python3-argcomplete`).
   - **Isolated Official `ansible-dev-tools` Layer (`/usr/lib/ansible-dev-tools` via `uv`):** `adt`, `ade` (`ansible-dev-environment`), `ansible-lint`, `ansible-navigator`, `molecule`, `ansible-builder`, `ansible-creator`, and `ansible-sign` cleanly symlinked into `/usr/bin/` with zero RPM/PyPI `site-packages` collisions.
@@ -119,6 +119,12 @@ Open a terminal on your newly booted system to verify image and service health:
    adt --version
    ```
 
+4. **Verify OpenCode CLI:**
+   ```bash
+   which opencode
+   opencode --version
+   ```
+
 ---
 
 ## Routine Maintenance & Atomic Rollback
@@ -155,7 +161,8 @@ Server/rog-andree/
 │   │       └── 90-vscode-compile-cache.conf # Disables Node 24 compile cache for VS Code stability
 │   └── scripts/
 │       ├── install-python-libraries.sh # System-wide Python automation libraries
-│       └── install-ansible-suite.sh    # Isolated uv ansible-dev-tools suite
+│       ├── install-ansible-suite.sh    # Isolated uv ansible-dev-tools suite
+│       └── install-opencode.sh         # Official OpenCode CLI binary (SHA-256 verified)
 ├── .github/
 │   └── workflows/
 │       └── build.yml              # GitHub Actions automated build & Cosign signing

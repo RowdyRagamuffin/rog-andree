@@ -73,6 +73,11 @@ modules:
     scripts:
       - install-ansible-suite.sh
 
+  # 3d. Official OpenCode CLI (Linux x86_64 release binary)
+  - type: script
+    scripts:
+      - install-opencode.sh
+
   # 4. Hardware and network service daemons
   - type: systemd
     system:
