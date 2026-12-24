@@ -18,7 +18,7 @@ if [[ "${ARCH}" != "x86_64" ]]; then
 fi
 
 # Verify required build-time utilities are available
-for cmd in curl tar sha256sum install mktemp; do
+for cmd in curl tar sha256sum install mktemp readlink; do
     if ! command -v "${cmd}" >/dev/null 2>&1; then
         echo "ERROR: Required command '${cmd}' not found in PATH." >&2
         exit 1
@@ -87,12 +87,17 @@ echo "--> Installing binary to ${INSTALL_PATH} (mode 0755)..."
 install -Dm0755 "${TMP_DIR}/extract/opencode" "${INSTALL_PATH}"
 
 # Deterministic build-time smoke tests (isolated HOME to guarantee zero residue in /root)
+# Note: On Fedora 42+ / Bazzite, /usr/sbin is merged into /usr/bin (/usr/sbin -> bin), so
+# root's PATH may resolve 'opencode' as /usr/sbin/opencode; compare canonical paths & inodes.
 echo "--> Running OpenCode verification smoke tests..."
 RESOLVED_BIN="$(command -v opencode)"
-if [[ "${RESOLVED_BIN}" != "${INSTALL_PATH}" ]]; then
-    echo "ERROR: 'command -v opencode' resolved to '${RESOLVED_BIN}', expected '${INSTALL_PATH}'." >&2
+CANONICAL_BIN="$(readlink -f "${RESOLVED_BIN}")"
+CANONICAL_INSTALL="$(readlink -f "${INSTALL_PATH}")"
+if [[ ! "${RESOLVED_BIN}" -ef "${INSTALL_PATH}" || "${CANONICAL_BIN}" != "${CANONICAL_INSTALL}" ]]; then
+    echo "ERROR: 'command -v opencode' resolved to '${RESOLVED_BIN}' (canonical: '${CANONICAL_BIN}'), expected '${CANONICAL_INSTALL}'." >&2
     exit 1
 fi
+echo "  - Verified PATH resolution: ${RESOLVED_BIN} -> ${CANONICAL_BIN}"
 
 if [[ ! -x "${INSTALL_PATH}" ]]; then
     echo "ERROR: ${INSTALL_PATH} is not executable." >&2
