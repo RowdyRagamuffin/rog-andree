@@ -1,0 +1,13 @@
+[Unit]
+Description=Initialize persistent /var/nix directory for immutable root bind mount
+DefaultDependencies=no
+RequiresMountsFor=/var
+After=local-fs-pre.target systemd-remount-fs.service
+Before=nix.mount local-fs.target shutdown.target
+Conflicts=shutdown.target
+ConditionPathExists=!/var/nix
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/mkdir -p -m 0755 /var/nix
+RemainAfterExit=yes

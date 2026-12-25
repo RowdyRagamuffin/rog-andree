@@ -58,6 +58,11 @@ modules:
         # C-extension build headers for isolated ansible-dev-tools wheels
         - oniguruma-devel
         - libffi-devel
+        # Native Fedora Nix package manager, multi-user daemon & sandbox shell (flakes enabled)
+        - nix
+        - nix-daemon
+        - nix-legacy
+        - busybox
     remove:
       packages:
         - firefox
@@ -78,17 +83,27 @@ modules:
     scripts:
       - install-opencode.sh
 
-  # 4. Hardware and network service daemons
-  - type: systemd
-    system:
-      enabled:
-        - tailscaled.service
-
-  # 4b. Immutable system drop-ins (/usr overlay)
+  # 4. Immutable system drop-ins (/usr overlay: systemd mounts, tmpfiles, environment.d)
+  # Placed before type: systemd so custom units like nix.mount exist prior to enablement.
   - type: files
     files:
       - source: system
         destination: /
+
+  # 4b. Hardware, network, and Nix service daemons
+  - type: systemd
+    system:
+      enabled:
+        - tailscaled.service
+        - nix.mount
+        - nix-daemon.service
+      disabled:
+        - nix-daemon.socket
+
+  # 4c. Configure and verify native Nix environment for immutable root
+  - type: script
+    scripts:
+      - configure-nix.sh
 
   # 5. Flatpak application suites
   - type: default-flatpaks

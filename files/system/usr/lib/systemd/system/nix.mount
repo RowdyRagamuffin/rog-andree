@@ -1,0 +1,17 @@
+[Unit]
+Description=Bind mount persistent /var/nix to /nix
+DefaultDependencies=no
+RequiresMountsFor=/var
+Wants=nix-var-init.service
+After=local-fs-pre.target systemd-remount-fs.service nix-var-init.service
+Before=local-fs.target umount.target
+Conflicts=umount.target
+
+[Mount]
+What=/var/nix
+Where=/nix
+Type=none
+Options=bind
+
+[Install]
+WantedBy=local-fs.target

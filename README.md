@@ -43,6 +43,9 @@ flowchart TD
 - **Full Ansible Control Node & Dev Suite:**
   - **Native Fedora RPM Control-Node Layer (`type: dnf`):** `ansible` (`ansible-core` + curated community collections including `community.docker`, `community.general`, `ansible.posix`), `yamllint`, `sshpass`, and controller Python plugin/filter dependencies (`python3-jmespath`, `python3-netaddr`, `python3-passlib`, `python3-dnspython`, `python3-docker`, `python3-argcomplete`).
   - **Isolated Official `ansible-dev-tools` Layer (`/usr/lib/ansible-dev-tools` via `uv`):** `adt`, `ade` (`ansible-dev-environment`), `ansible-lint`, `ansible-navigator`, `molecule`, `ansible-builder`, `ansible-creator`, and `ansible-sign` cleanly symlinked into `/usr/bin/` with zero RPM/PyPI `site-packages` collisions.
+- **Native Nix Environment (`nix` + `nix-daemon` with Flakes):**
+  - **Official Fedora RPMs (`type: dnf`):** `nix`, `nix-daemon`, `nix-legacy`, and `busybox` (sandbox shell) installed cleanly into immutable `/usr`, with `experimental-features = nix-command flakes` and `trusted-users = root @wheel` configured in `/etc/nix/nix.conf`.
+  - **Immutable Root Persistence (`composefs` / `bootc` & SELinux safe):** `nix-var-init.service` provisions `/var/nix` on first boot, `nix.mount` bind-mounts `/var/nix` -> `/nix` before `local-fs.target`, `/usr/lib/tmpfiles.d/nix-atomic.conf` initializes `/nix/store` (`1775 root:nixbld`) and Nix state directories, and `nix-daemon.service` runs directly under `unconfined_service_t` (with `nix-daemon.socket` disabled to avoid `init_t` SELinux socket denials on `var_t`). Ready out-of-the-box for `nix develop`, `nix flake check`, `nixos-anywhere`, `nixos-rebuild`, `sops`, and `age`.
 
 ---
 
@@ -125,6 +128,14 @@ Open a terminal on your newly booted system to verify image and service health:
    opencode --version
    ```
 
+5. **Verify Nix Environment & Persistence:**
+   ```bash
+   findmnt /nix
+   systemctl status nix.mount nix-daemon.service
+   nix --version
+   nix flake --help >/dev/null && echo "Flakes enabled!"
+   ```
+
 ---
 
 ## Routine Maintenance & Atomic Rollback
@@ -157,12 +168,19 @@ Server/rog-andree/
 │   ├── dnf/
 │   │   └── vscode.repo                 # Official Microsoft VS Code DNF repository
 │   ├── system/
-│   │   └── usr/lib/environment.d/
-│   │       └── 90-vscode-compile-cache.conf # Disables Node 24 compile cache for VS Code stability
+│   │   └── usr/lib/
+│   │       ├── environment.d/
+│   │       │   └── 90-vscode-compile-cache.conf # Disables Node 24 compile cache for VS Code stability
+│   │       ├── systemd/system/
+│   │       │   ├── nix-var-init.service # Initializes persistent /var/nix before mount on first boot
+│   │       │   └── nix.mount           # Bind-mounts /var/nix -> /nix on immutable root
+│   │       └── tmpfiles.d/
+│   │           └── nix-atomic.conf     # Provisions /nix/store and /nix/var/nix permissions inside /var/nix
 │   └── scripts/
 │       ├── install-python-libraries.sh # System-wide Python automation libraries
 │       ├── install-ansible-suite.sh    # Isolated uv ansible-dev-tools suite
-│       └── install-opencode.sh         # Official OpenCode CLI binary (SHA-256 verified)
+│       ├── install-opencode.sh         # Official OpenCode CLI binary (SHA-256 verified)
+│       └── configure-nix.sh            # Configures /etc/nix/nix.conf (flakes + wheel trust) & build-time smoke tests
 ├── .github/
 │   └── workflows/
 │       └── build.yml              # GitHub Actions automated build & Cosign signing
