@@ -1,0 +1,102 @@
+name: Build Custom Image (BlueBuild)
+
+on:
+  schedule:
+    # Daily build at 19:00 UTC (03:00 AWST / Australia/Perth)
+    - cron: "0 19 * * *"
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - "**.md"
+  workflow_dispatch:
+
+concurrency:
+  group: bluebuild-rog-andree
+  cancel-in-progress: false
+
+jobs:
+  bluebuild:
+    name: Build, Push & Sign rog-andree
+    runs-on: bluebuild
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Preflight check (tooling & secrets)
+        shell: bash
+        env:
+          GHCR_TOKEN: ${{ secrets.GHCR_TOKEN }}
+          RAW_SIGNING_SECRET: ${{ secrets.SIGNING_SECRET }}
+        run: |
+          set -euo pipefail
+
+          for bin in bluebuild buildah podman cosign skopeo; do
+            if ! command -v "$bin" >/dev/null 2>&1; then
+              echo "::error::Required binary '$bin' not found on PATH."
+              exit 1
+            fi
+          done
+
+          if [ -z "$GHCR_TOKEN" ]; then
+            echo "::error::Missing required Forgejo repository secret 'GHCR_TOKEN' (GitHub PAT with write:packages)."
+            exit 1
+          fi
+
+          if [ -z "$RAW_SIGNING_SECRET" ]; then
+            echo "::error::Missing required Forgejo repository secret 'SIGNING_SECRET' (Cosign private key)."
+            exit 1
+          fi
+
+          if [ ! -f ./cosign.pub ]; then
+            echo "::error::Missing ./cosign.pub at repository root."
+            exit 1
+          fi
+
+          bluebuild --version
+          buildah --version
+          podman --version
+          cosign version --short 2>/dev/null || cosign version | head -n 3
+
+      - name: Build, push, and sign OCI image
+        shell: bash
+        env:
+          BB_REGISTRY: ghcr.io
+          BB_REGISTRY_NAMESPACE: rowdyragamuffin
+          GHCR_USERNAME_SECRET: ${{ secrets.GHCR_USERNAME }}
+          BB_PASSWORD: ${{ secrets.GHCR_TOKEN }}
+          RAW_SIGNING_SECRET: ${{ secrets.SIGNING_SECRET }}
+          COSIGN_PASSWORD: ""
+        run: |
+          set -euo pipefail
+
+          export BB_USERNAME="${GHCR_USERNAME_SECRET:-rowdyragamuffin}"
+          export BB_TEMPDIR="$HOME/.cache/bluebuild-tmp"
+          mkdir -p "$BB_TEMPDIR"
+
+          # Sanitize CRLF line endings directly in memory (never written to runner outputs).
+          export COSIGN_PRIVATE_KEY
+          COSIGN_PRIVATE_KEY="$(printf '%s\n' "$RAW_SIGNING_SECRET" | tr -d '\r')"
+
+          # Unset GitHub-compat vars injected by Forgejo Actions so bluebuild deterministically
+          # uses LocalDriver with explicit GHCR credentials & namespace instead of parsing
+          # Forgejo's GITHUB_EVENT_PATH or Forgejo's GITHUB_TOKEN.
+          env -u GITHUB_ACTIONS -u GITHUB_TOKEN -u GITHUB_EVENT_PATH \
+            bluebuild build \
+              --push \
+              --retry-push \
+              --retry-count 3 \
+              --registry "$BB_REGISTRY" \
+              --registry-namespace "$BB_REGISTRY_NAMESPACE" \
+              --build-driver buildah \
+              --signing-driver cosign \
+              recipes/recipe.yml
+
+      - name: Prune container storage and temporary files
+        if: always()
+        shell: bash
+        run: |
+          set +e
+          buildah rm --all || true
+          podman system prune --all --force --volumes || true
+          rm -rf "$HOME/.cache/bluebuild-tmp"
